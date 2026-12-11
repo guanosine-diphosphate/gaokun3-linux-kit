@@ -2,6 +2,14 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
+![Version](https://img.shields.io/badge/version-0.1.1-blue)
+![Status](https://img.shields.io/badge/status-testing-orange)
+![License](https://img.shields.io/badge/license-MIT%20%2B%20GPL--2.0-green)
+
+> ⚠️ **Status: testing** — these steps work on the reference machine, but they
+> are not yet proven across all regional variants of this laptop. Treat the
+> image and scripts as experimental until a broader test round completes.
+
 Linux bring-up kit for the **Huawei MateBook E Go** (model `GK-W7X`, codename
 `gaokun3`, Qualcomm **SC8280XP** / 8cx Gen 3).
 
@@ -44,15 +52,21 @@ install/
   02-desktop.sh       KDE Plasma, NetworkManager, fonts, fcitx5, pipewire
   03-sensors.sh       hexagonrpcd, libssc, sensor config from Windows partition
   04-oobe.sh          first-boot user creation (systemd-firstboot + whiptail)
+scripts/
+  build-image.sh      pack the running system into a publishable image
 kernel/
   config-7.2.5        defconfig used here
   fastrpc-cma.patch   *** the important one *** see below
+  LICENSE-GPL-2.0.md  license note for that patch
 grub/
   40_custom.template  GRUB menu entries (kernel variants, Windows, UEFI)
   theme/              GRUB theme (pink highlight, blue text)
 docs/
+  flashing.md         image flashing, first-boot OOBE, rollback
   sensors.md          SLPI bring-up, full walkthrough + pitfalls
   troubleshooting.md  everything else that broke and how it was fixed
+VERSION               current version (0.1.1)
+LICENSE               MIT (scripts/docs); kernel patch is GPL-2.0 separately
 ```
 
 ## The important fix: FastRPC CMA for SLPI
@@ -111,11 +125,48 @@ the same as the filename.
 
 ## Credits
 
-Built on the work of:
-- [aoripus/easy-for-gaokun](https://github.com/aoripus/easy-for-gaokun) — kernel patches
-- [right-0903/linux-gaokun](https://github.com/right-0903/linux-gaokun) — SLPI notes
-- Upstream Linux `arm64: dts: qcom:` FastRPC memory-region work
+This project stands on the shoulders of others. Everything borrowed is credited
+here; the licenses of those works are respected in `LICENSE` and
+`kernel/LICENSE-GPL-2.0.md`.
+
+### Kernel / device tree
+
+| Source | What was used | License |
+|---|---|---|
+| [aoripus/easy-for-gaokun](https://github.com/aoripus/easy-for-gaokun) | gaokun3 kernel patch set, prebuilt 7.2.5 config | GPL-2.0 |
+| [cheetahbeatbeat/easy-for-gaokun releases](https://github.com/cheetahbeatbeat/easy-for-gaokun/releases) | prebuilt `Image` + modules | GPL-2.0 |
+| Upstream Linux `arch/arm64/boot/dts/qcom/sc8280xp*.dts*` | base device trees | GPL-2.0 |
+| [sm8250 remote heap CMA MR](https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/merge_requests/12) | pattern for the FastRPC `memory-region` fix | GPL-2.0 |
+| [matalama80td3l/matebook-e-go-boot-works](https://github.com/matalama80td3l/matebook-e-go-boot-works) | DTS reference for this exact model | GPL-2.0 |
+
+### Sensors (SLPI)
+
+| Source | What was used | License |
+|---|---|---|
+| [right-0903/linux-gaokun](https://github.com/right-0903/linux-gaokun) | SLPI notes: config location, `ssccli` behaviour | (docs only) |
+| [linux-msm/hexagonrpc](https://github.com/linux-msm/hexagonrpc) | `hexagonrpcd` behaviour, `-f/-d/-s/-R` semantics | BSD-3-Clause |
+| Debian `hexagonrpcd` package | the daemon itself | BSD-3-Clause |
+| Debian `libssc` (sid) | `ssccli` tool | LGPL-2.1 |
+| [Radxa Dragon Q6A thread](https://forum.radxa.com/t/dragon-q6a-fastrpc-npu-fails-fastrpc-ioctl-init-create-returns-0x80000600-on-cdsp/31078) | diagnosing "no reserved DMA memory for FASTRPC" | (forum) |
+| Qualcomm Windows driver tree (`qcsensorsconfigqrd8280`) | sensor registry + per-sensor JSON, extracted locally | vendor |
+
+### Documentation and tooling
+
+| Source | What was used |
+|---|---|
+| [Kernel docs: reserved-memory](https://www.kernel.org/doc/html/latest/devicetree/bindings/reserved-memory/reserved-memory.html) | `shared-dma-pool` semantics |
+| GNU GRUB manual | `theme.txt` format, `grub-mkfont` internal font naming |
+| Arch Wiki (Qualcomm pages) | general DSP/FastRPC background |
 
 ## License
 
-GPL-2.0 (kernel/DTS patches), MIT (scripts and docs).
+Split by component:
+
+- **MIT** — `install/*.sh`, `scripts/*`, `docs/*`, `grub/*`, `README*`, `VERSION`
+  (full text in [LICENSE](LICENSE))
+- **GPL-2.0** — `kernel/fastrpc-cma.patch`
+  (see [kernel/LICENSE-GPL-2.0.md](kernel/LICENSE-GPL-2.0.md))
+
+Third-party components pulled in at runtime (kernel, `hexagonrpcd`, `libssc`,
+KDE, Debian packages) keep their own licenses.
+

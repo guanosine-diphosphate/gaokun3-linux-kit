@@ -2,12 +2,23 @@
 
 [English](README.md) · **简体中文**
 
+![版本](https://img.shields.io/badge/version-0.1.1-blue)
+![状态](https://img.shields.io/badge/status-testing-orange)
+![许可](https://img.shields.io/badge/license-MIT%20%2B%20GPL--2.0-green)
+
+> ⚠️ **状态：测试中** —— 以下步骤在参考机器上验证通过，但尚未覆盖本机型的
+> 所有地区版本。在完成更广泛的测试前，请把镜像和脚本视为实验性内容。
+
 > 华为 MateBook E Go（型号 `GK-W7X`，代号 `gaokun3`，高通 SC8280XP / 8cx Gen 3）
 > 跑 **Debian 13 (trixie) + KDE Plasma (Wayland)** 的适配套件 ——
 > 内核配置、设备树补丁、GRUB 主题、传感器（SLPI）配置、首次开机向导（OOBE）。
 
 这是一台出厂只带 Windows 的设备，官方没有任何 Linux 支持。本仓库把"能当日常主力机用"
 所需的全部碎片整理在一起，并记录了一路上踩过的坑。
+
+## 版本号规则
+
+第一位：重大突破 / 重构 · 第二位：小范围功能新增 / 迭代 · 第三位：bug 修复
 
 ---
 
@@ -42,6 +53,15 @@ sudo ./install/04-oobe.sh
 
 > 四个脚本都可以单独跑，也可以只挑需要的部分。
 
+### 想要整盘镜像？
+
+如果你希望"刷写一次就得到一个配好的系统"，请看
+**[docs/flashing.md](docs/flashing.md)** —— 里面有镜像获取方式、刷写流程、
+首次启动向导（OOBE）、以及回滚方法。
+
+> ⚠️ **当前 0.1.1 尚未附带预构建镜像**，仓库先发布脚本和文档；
+> 镜像会在测试通过后挂到 [Releases](../../releases) 页面。
+
 ---
 
 ## 仓库结构
@@ -52,15 +72,21 @@ install/
   02-desktop.sh       KDE Plasma、NetworkManager、字体、fcitx5、PipeWire、蓝牙、TLP
   03-sensors.sh       hexagonrpcd、libssc、从 Windows 分区提取传感器配置
   04-oobe.sh          首次开机建账号（systemd-firstboot + whiptail）
+scripts/
+  build-image.sh      从运行中的系统打包可发布的镜像（清账号/清 machine-id）
 kernel/
   config-7.2.5        本机使用的内核配置
   fastrpc-cma.patch   ★ 核心修复，见下
+  LICENSE-GPL-2.0.md  该补丁的许可证说明
 grub/
   40_custom.template  GRUB 菜单模板（内核变体、Windows、UEFI）
   theme/              GRUB 主题（粉色高亮 + 蓝色文字）
 docs/
+  flashing.md         镜像刷写流程 + 首次启动 OOBE + 回滚
   sensors.md          SLPI 传感器完整打通流程 + 所有坑
   troubleshooting.md  其他所有踩过的坑和修法
+VERSION               当前版本号（0.1.1）
+LICENSE               MIT（脚本/文档）；内核补丁另见 GPL-2.0
 ```
 
 ---
@@ -221,16 +247,48 @@ sudo ./install/04-oobe.sh --enable
 
 ---
 
-## 致谢
+## 致谢与参考
 
-本项目站在这些工作的肩膀上：
+本项目站在这些工作的肩膀上。所有借用内容都在此标注，各自的许可证在
+`LICENSE` 和 `kernel/LICENSE-GPL-2.0.md` 中说明。
 
-- [aoripus/easy-for-gaokun](https://github.com/aoripus/easy-for-gaokun) —— 内核补丁
-- [right-0903/linux-gaokun](https://github.com/right-0903/linux-gaokun) —— SLPI 相关笔记
-- 上游 Linux `arm64: dts: qcom:` 的 FastRPC memory-region 工作
-- 以及 Radxa 社区关于 "no reserved DMA memory for FASTRPC" 的讨论
+### 内核 / 设备树
+
+| 来源 | 用途 | 许可证 |
+|---|---|---|
+| [aoripus/easy-for-gaokun](https://github.com/aoripus/easy-for-gaokun) | gaokun3 内核补丁集、7.2.5 配置 | GPL-2.0 |
+| [cheetahbeatbeat/easy-for-gaokun releases](https://github.com/cheetahbeatbeat/easy-for-gaokun/releases) | 预编译 `Image` 与模块 | GPL-2.0 |
+| 上游 Linux `arch/arm64/boot/dts/qcom/sc8280xp*.dts*` | 基础设备树 | GPL-2.0 |
+| [sm8250 remote heap CMA MR](https://gitlab.postmarketos.org/soc/qualcomm-sm8250/linux/-/merge_requests/12) | FastRPC `memory-region` 修复的写法来源 | GPL-2.0 |
+| [matalama80td3l/matebook-e-go-boot-works](https://github.com/matalama80td3l/matebook-e-go-boot-works) | 本机型的 DTS 参考 | GPL-2.0 |
+
+### 传感器（SLPI）
+
+| 来源 | 用途 | 许可证 |
+|---|---|---|
+| [right-0903/linux-gaokun](https://github.com/right-0903/linux-gaokun) | SLPI 笔记：配置位置、`ssccli` 行为 | （仅文档参考） |
+| [linux-msm/hexagonrpc](https://github.com/linux-msm/hexagonrpc) | `hexagonrpcd` 的参数语义 | BSD-3-Clause |
+| Debian `hexagonrpcd` 包 | 守护进程本体 | BSD-3-Clause |
+| Debian `libssc`（sid） | `ssccli` 工具 | LGPL-2.1 |
+| [Radxa Dragon Q6A 讨论](https://forum.radxa.com/t/dragon-q6a-fastrpc-npu-fails-fastrpc-ioctl-init-create-returns-0x80000600-on-cdsp/31078) | "no reserved DMA memory" 诊断思路 | （论坛） |
+| Qualcomm Windows 驱动目录 `qcsensorsconfigqrd8280` | 传感器 registry 与各传感器 JSON（本地提取） | 厂商 |
+
+### 文档与工具
+
+| 来源 | 用途 |
+|---|---|
+| [内核文档：reserved-memory](https://www.kernel.org/doc/html/latest/devicetree/bindings/reserved-memory/reserved-memory.html) | `shared-dma-pool` 语义 |
+| GNU GRUB 手册 | `theme.txt` 格式、`grub-mkfont` 内部字体名 |
+| Arch Wiki（Qualcomm 相关页） | DSP / FastRPC 背景知识 |
 
 ## 许可证
 
-内核补丁 / 设备树：**GPL-2.0**
-脚本和文档：**MIT**
+按组件划分：
+
+- **MIT** —— `install/*.sh`、`scripts/*`、`docs/*`、`grub/*`、`README*`、`VERSION`
+  （全文见 [LICENSE](LICENSE)）
+- **GPL-2.0** —— `kernel/fastrpc-cma.patch`
+  （见 [kernel/LICENSE-GPL-2.0.md](kernel/LICENSE-GPL-2.0.md)）
+
+运行时引入的第三方组件（内核、`hexagonrpcd`、`libssc`、KDE、Debian 软件包）
+各自保留原有许可证。
