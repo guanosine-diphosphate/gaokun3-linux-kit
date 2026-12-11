@@ -78,8 +78,10 @@ systemctl enable --now tlp
 # ---------------------------------------------------------------- useful bits
 msg "base utilities"
 apt-get install -y --no-install-recommends \
-    build-essential git curl wget nano htop \
-    unzip zstd xz-utils \
+    build-essential git curl wget nano vim less htop btop tmux \
+    rsync unzip zip p7zip-full zstd xz-utils \
+    file tree jq bash-completion openssh-client \
+    ffmpeg \
     lm-sensors smartmontools \
     alsa-utils
 

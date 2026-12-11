@@ -140,8 +140,10 @@ chmod -x /etc/grub.d/10_linux /etc/grub.d/30_os-prober 2>/dev/null || true
 
 # ---------- /etc/default/grub ----------
 if [ -f /etc/default/grub ]; then
-    if [ -f /boot/grub/themes/ayaka/theme.txt ]; then
-        grep -q '^GRUB_THEME=' /etc/default/grub || echo 'GRUB_THEME="/boot/grub/themes/ayaka/theme.txt"' >> /etc/default/grub
+    # 若系统里已有 GRUB 主题（纯外观，不随本仓库分发），沿用之
+    THEME_FILE=$(ls /boot/grub/themes/*/theme.txt 2>/dev/null | head -1 || true)
+    if [ -n "$THEME_FILE" ]; then
+        grep -q '^GRUB_THEME=' /etc/default/grub || echo "GRUB_THEME=\"$THEME_FILE\"" >> /etc/default/grub
     fi
     grep -q '^GRUB_DEFAULT='    /etc/default/grub && sed -i 's|^GRUB_DEFAULT=.*|GRUB_DEFAULT=saved|'    /etc/default/grub || echo 'GRUB_DEFAULT=saved'    >> /etc/default/grub
     grep -q '^GRUB_SAVEDEFAULT=' /etc/default/grub || echo 'GRUB_SAVEDEFAULT=true' >> /etc/default/grub

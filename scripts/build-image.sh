@@ -87,6 +87,15 @@ rm -f "$WORK/root/etc/udev/rules.d/70-persistent-net.rules"
 # NetworkManager connection profiles (contain other people's WiFis)
 rm -rf "$WORK/root/etc/NetworkManager/system-connections/"*
 
+# Personal GRUB theme: its background image is the owner's own wallpaper.
+# Shipping it would leak personal artwork into every installed system.
+rm -rf "$WORK/root/boot/grub/themes/"* 2>/dev/null || true
+sed -i '/^GRUB_THEME=/d' "$WORK/root/etc/default/grub" 2>/dev/null || true
+
+# Generic hostname (the builder's machine name must not leak either)
+echo gaokun3 > "$WORK/root/etc/hostname" 2>/dev/null || true
+sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tgaokun3/' "$WORK/root/etc/hosts" 2>/dev/null || true
+
 # Root path in fstab may point at OUR uuid; drop it so the image is portable
 sed -i '/^UUID=.*\s\/\s+ext4/d' "$WORK/root/etc/fstab"
 sed -i '/^UUID=.*\s\/boot\/efi\s/d' "$WORK/root/etc/fstab"
