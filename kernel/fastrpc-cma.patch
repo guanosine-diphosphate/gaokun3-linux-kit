@@ -1,0 +1,59 @@
+From: gaokun3-linux-kit
+Subject: [PATCH] arm64: dts: qcom: sc8280xp-huawei-gaokun3: add FastRPC CMA for SLPI
+
+The SLPI (sensor DSP, exposed through FastRPC as "sdsp") needs a reserved
+shared-DMA-pool region to load files from the host filesystem -- most
+importantly the sensor configuration files (/vendor/etc/sensors/*).
+
+Without it the kernel logs:
+
+    qcom,fastrpc 2400000.remoteproc:...: no reserved DMA memory for FASTRPC
+
+and the DSP cannot obtain its sensor config.  start of hexagonrpcd then
+fails with "Could not attach to FastRPC node: Broken pipe" and eventually
+the SLPI firmware hits its watchdog and resets:
+
+    remoteproc remoteproc0: crash detected in slpi: type watchdog
+
+Adsp already has a (no-map) reserved region upstream; SLPI does not.
+
+Tested on Huawei MateBook E Go (gaokun3, SC8280XP) with a 7.2.5 kernel,
+after which hexagonrpcd can serve the sensor config and ssccli talks to
+the SSC service.
+
+Signed-off-by: gaokun3-linux-kit contributors
+
+---
+ arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+--- a/arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts
++++ b/arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts
+@@ -218,6 +218,14 @@
+ 			reusable;
+ 			linux,cma-default;
+ 		};
++
++		/* FastRPC remote heap: needed by SLPI/sdsp to load sensor config */
++		fastrpc_mem: fastrpc-mem {
++			compatible = "shared-dma-pool";
++			size = <0x0 0x2000000>;      /* 32 MiB */
++			alignment = <0x0 0x400000>;  /* 4 MiB */
++			reusable;
++		};
+ 	};
+ 
+ 	thermal-zones {
+@@ -1754,3 +1762,12 @@
+ 	firmware-name = "qcom/sc8280xp/HUAWEI/gaokun3/qcvss8280.mbn";
+ 	status = "okay";
+ };
++
++/* FastRPC CMA for SLPI (sensor DSP) - fixes "no reserved DMA memory for FASTRPC" */
++&remoteproc_slpi {
++	glink-edge {
++		fastrpc {
++			memory-region = <&fastrpc_mem>;
++		};
++	};
++};

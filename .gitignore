@@ -1,0 +1,20 @@
+# Credentials and personal data - never commit
+*.key
+*.pem
+*.pass
+secrets.yml
+.env
+
+# Local machine state
+*.local
+config-backup-*
+rclone.conf
+hosts.yml
+
+# Build artifacts
+*.o
+*.dtb
+*.ko
+*.tar.gz
+*.tar.zst
+out/

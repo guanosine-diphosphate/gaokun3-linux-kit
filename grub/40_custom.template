@@ -1,0 +1,37 @@
+#!/bin/sh
+exec tail -n +3 $0
+# GRUB menu for the MateBook E Go (gaokun3).
+#
+# Install to /etc/grub.d/40_custom and run update-grub.
+# Replace ROOT_UUID with your own:   blkid -s UUID -o value /dev/nvme0n1p4
+#
+# Ordering note: GRUB sorts scripts by filename, so if you want a specific
+# entry first, put it in an earlier-numbered script (e.g. 10_first) and keep
+# the variants here.
+
+# ---- main: EL1 + venus hardware video decode, daily driver
+menuentry 'Debian gaokun3 (7.2.5 EL1) [GL, hard-decode]' --id gaokun-72orig {
+    linux    /boot/vmlinuz-7.2.5-gaokun3 root=UUID=ROOT_UUID ro rootwait \
+             clk_ignore_unused pd_ignore_unused arm64.nopauth efi=noruntime \
+             iommu.passthrough=0 iommu.strict=0 pcie_aspm.policy=powersupersave \
+             fbcon=rotate:1 quiet loglevel=3
+    devicetree /boot/sc8280xp-huawei-gaokun3.dtb
+}
+
+# ---- EL2 variant: exposes /dev/kvm (VMs), gives up venus decode
+menuentry 'Debian gaokun3 (7.2.5 EL2) [KVM, no hw decode]' --id gaokun-72el2 {
+    linux    /boot/vmlinuz-7.2.5-gaokun3 root=UUID=ROOT_UUID ro rootwait \
+             clk_ignore_unused pd_ignore_unused arm64.nopauth efi=noruntime \
+             iommu.passthrough=0 iommu.strict=0 pcie_aspm.policy=powersupersave \
+             fbcon=rotate:1 quiet loglevel=3
+    devicetree /boot/sc8280xp-huawei-gaokun3-el2.dtb
+}
+
+# ---- verbose: same kernel, full logs (for debugging a boot failure)
+menuentry 'Debian gaokun3 (7.2.5) [verbose]' --id gaokun-72verbose {
+    linux    /boot/vmlinuz-7.2.5-gaokun3 root=UUID=ROOT_UUID ro rootwait \
+             clk_ignore_unused pd_ignore_unused arm64.nopauth efi=noruntime \
+             iommu.passthrough=0 iommu.strict=0 pcie_aspm.policy=powersupersave \
+             fbcon=rotate:1 loglevel=7 ignore_loglevel
+    devicetree /boot/sc8280xp-huawei-gaokun3.dtb
+}
