@@ -40,18 +40,40 @@ trap 'rm -rf "$WORK" 2>/dev/null || true' EXIT
 msg "staging the root filesystem into $WORK/root"
 mkdir -p "$WORK/root"
 
-# Exclusions: virtual filesystems, and anything machine-specific that must not
-# ship in a published image.
+# Exclusions: virtual filesystems, plus the large / machine-specific payloads
+# that must not ship in a published image.
+#
+# PRINCIPLE: ship a CLEAN SYSTEM.
+#   - Keep everything installed by apt (system, KDE, drivers, base tools in
+#     /usr/bin: curl, wget, git, nano, htop, rsync, zstd, ...)
+#   - Drop anything a human installed by hand into /opt or their home dir.
+#
+# Sizes on the reference machine, for context:
+#   /home               41G   user data (never published)
+#   /opt               5.0G   WPS 2.2G, xiezuo 1.2G, wechat 718M, QQ 652M, chrome 448M
+#   /var/lib/waydroid  3.2G   Android container images (regenerated on demand)
+#   /var/lib/flatpak   1.7G   per-user Flatpak runtimes (pulled in again)
+#   /var/log           1.8G   logs
 rsync -aHAXx --numeric-ids \
     --exclude=/proc/* --exclude=/sys/* --exclude=/dev/* \
     --exclude=/run/* --exclude=/tmp/* \
-    --exclude=/var/tmp/* --exclude=/var/cache/apt/archives/* \
+    --exclude=/var/tmp/* \
+    --exclude=/var/cache/* --exclude=/var/log/* \
     --exclude=/var/lib/waydroid/* \
+    --exclude=/var/lib/flatpak/* \
+    --exclude=/var/lib/clash-verge-service/* \
+    --exclude=/opt/* \
+    --exclude=/home/* \
+    --exclude=/root/* \
     --exclude=/mnt/* --exclude=/media/* \
     --exclude=/boot/efi/* \
     --exclude=/lost+found \
     --exclude=/swapfile --exclude=/swap.img \
     / "$WORK/root/"
+
+# /opt is emptied, but keep the directory itself so third-party installers
+# still have somewhere to land.
+mkdir -p "$WORK/root/opt"
 
 # ---------------------------------------------------------------- 2. scrub
 msg "scrubbing machine-specific state"

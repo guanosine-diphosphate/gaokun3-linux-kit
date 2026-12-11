@@ -62,6 +62,14 @@ sudo ./install/04-oobe.sh
 > ⚠️ **当前 0.1.1 尚未附带预构建镜像**，仓库先发布脚本和文档；
 > 镜像会在测试通过后挂到 [Releases](../../releases) 页面。
 
+### 未来的安装器
+
+我们还在设计一个真正的**安装器 U 盘**：插上、开机、选目标盘、跑脚本就装好，
+支持保留 Windows 和自动备份 EFI。设计草案见
+**[docs/installer-roadmap.md](docs/installer-roadmap.md)**。
+
+想做的话欢迎一起讨论喵。
+
 ---
 
 ## 仓库结构
