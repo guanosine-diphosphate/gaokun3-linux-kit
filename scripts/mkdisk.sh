@@ -169,8 +169,15 @@ if [ -d "$MNT_ROOT/usr/lib/grub/arm64-efi" ] || [ -d "$MNT_ROOT/usr/lib/grub/x86
         --no-nvram \
         --removable 2>&1 | tail -5 || warn "grub-install returned non-zero"
 
-    # Minimal menu
-    cat > "$MNT_ROOT/etc/grub.d/40_custom" <<GRUBEOF
+    # Minimal menu — only when the rootfs does not already ship its own entries.
+    # (A rootfs built from a running gaokun3 install already has 10_first /
+    #  15_ucsi / 30_live pointing at the kernels actually present in /boot.)
+    if grep -qs "menuentry" "$MNT_ROOT/etc/grub.d/10_first" \
+                            "$MNT_ROOT/etc/grub.d/15_ucsi" \
+                            "$MNT_ROOT/etc/grub.d/30_live" 2>/dev/null; then
+        msg "rootfs already has GRUB entries; leaving them alone"
+    else
+        cat > "$MNT_ROOT/etc/grub.d/40_custom" <<GRUBEOF
 #!/bin/sh
 exec tail -n +3 \$0
 menuentry 'Debian gaokun3' --id gaokun-default {
@@ -178,7 +185,8 @@ menuentry 'Debian gaokun3' --id gaokun-default {
     devicetree /boot/sc8280xp-huawei-gaokun3.dtb
 }
 GRUBEOF
-    chmod +x "$MNT_ROOT/etc/grub.d/40_custom"
+        chmod +x "$MNT_ROOT/etc/grub.d/40_custom"
+    fi
     chroot "$MNT_ROOT" update-grub 2>&1 | tail -3 || warn "update-grub failed"
 
     # Copy fallback bootloader (works even without NVRAM entry)
