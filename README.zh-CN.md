@@ -70,6 +70,21 @@ sudo ./install/04-oobe.sh
 
 想做的话欢迎一起讨论喵。
 
+### 三种交付形态
+
+这个项目最终会提供三种产物，面向不同需求：
+
+| # | 产品 | 面向 | 状态 |
+|---|---|---|---|
+| 1 | 开箱即用镜像（Live / 救援） | 想体验或救援 | 🟡 有磁盘镜像，live 模式待做 |
+| 2 | 安装器（官方流程 + 完整驱动） | 想装到本机 | 🔴 未开始 |
+| 3 | 独立分区镜像（root + EFI） | 高级用户 | 🟡 root 有，EFI 待补 |
+
+详见 **[docs/product-matrix.md](docs/product-matrix.md)**。
+想给别的发行版做镜像？见
+**[docs/generic-image-guide.md](docs/generic-image-guide.md)** —— 与发行版无关的
+构建流水线和驱动检查清单。
+
 ---
 
 ## 仓库结构
