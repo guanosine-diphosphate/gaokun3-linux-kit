@@ -119,6 +119,11 @@ the same as the filename.
   FEX/XWayland interaction, unsolved.
 - **Fingerprint reader** — no mainline driver.
 - **Stylus** — not supported.
+- **Touchscreen taps feel mushy (fixed by `install/05-touch-idle.sh`)** — the
+  aoripus 7.2.5 kernel compiles `himax_hx83121a_spi` with `idle_enter_frames=7200`,
+  so after a short pause the scan rate drops to 30 ms/frame (~33 Hz) and single
+  taps feel unresponsive. Fix: `options himax_hx83121a_spi idle_enter_frames=0`.
+  See [docs/troubleshooting.md](docs/troubleshooting.md).
 - **Auto-rotation** — requires the SLPI sensor path to work end-to-end
   (this repo gets the accelerometer talking, but iio-sensor-proxy integration is
   still manual; see `docs/sensors.md`).

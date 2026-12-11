@@ -79,6 +79,37 @@ If empty, install `fonts-noto-cjk` and rerun `fc-cache -f`. Under FEX, some
 apps additionally need the font *family* to resolve, not just any CJK glyph
 coverage.
 
+## Touchscreen: taps feel mushy / first tap after a pause is ignored
+
+The aoripus 7.2.5 kernel ships `himax_hx83121a_spi` with `idle_enter_frames=7200`
+compiled in. After ~7200 contact-free frames the driver enables its idle power
+policy and drops the scan rate to `idle_poll_ms=30` (≈33 Hz instead of 60–120 Hz);
+the first touch after idle waits one more 30 ms period. Symptom: single taps feel
+sluggish, especially the first one after a pause — the panel itself is fine.
+
+Check:
+
+```bash
+cat /sys/module/himax_hx83121a_spi/parameters/idle_enter_frames   # 7200 = idle enabled
+cat /sys/module/himax_hx83121a_spi/parameters/idle_poll_ms         # 30 = 33 Hz while idle
+sudo dmesg | grep 'himax-spi.*idle'
+# himax-spi spi0.0: idle: one frame every 30ms after 7200 contact-free frames
+```
+
+Fix — `install/05-touch-idle.sh` does this for you:
+
+```bash
+echo 'options himax_hx83121a_spi idle_enter_frames=0' | \
+  sudo tee /etc/modprobe.d/himax-idle.conf
+echo 0 | sudo tee /sys/module/himax_hx83121a_spi/parameters/idle_enter_frames  # applies now
+```
+
+`idle_enter_frames=0` disables the policy outright — `himax-spi-core.c` returns
+early when it is 0, and the driver's own comment reads "Opt-in idle policy,
+disabled by default (idle_enter_frames = 0)". Tradeoff: the touch controller
+never idles, so standby draw rises slightly. To compromise, use `120000`
+(20× longer before idling) instead of 0.
+
 ## GRUB theme: pink bar only visible at the corners
 
 That is a 9-slice scaling problem — the `select_*.png` pieces were not split at

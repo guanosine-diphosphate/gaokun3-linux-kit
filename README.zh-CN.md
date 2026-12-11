@@ -49,6 +49,9 @@ sudo ./install/03-sensors.sh
 
 # 4. 首次开机向导：创建自己的账号、时区、键盘布局
 sudo ./install/04-oobe.sh
+
+# 5. 修复触控单击发钝（关闭 himax 空闲省电；不跑也能用，只是点起来发钝）
+sudo ./install/05-touch-idle.sh
 ```
 
 > 四个脚本都可以单独跑，也可以只挑需要的部分。
@@ -246,6 +249,10 @@ sudo systemctl mask qcom-modem-setup.service
 - **指纹识别** —— 无主线驱动。
 - **手写笔** —— 不支持。
 - **触屏旋转同步** —— 屏幕旋转后触摸坐标需要额外处理。
+- **触控单击发钝（已在 `05-touch-idle.sh` 修复）** —— aoripus 7.2.5 内核把
+  himax 触控的 `idle_enter_frames` 编成 7200，手指离开一会儿后采样率降到
+  30ms/帧（≈33Hz），单击会"点不动"或发钝。修复：`options himax_hx83121a_spi
+  idle_enter_frames=0`。详见 [docs/troubleshooting.md](docs/troubleshooting.md)。
 - **自动旋转** —— 需要 SLPI 传感器链路完全打通（本仓库已能让加速度计工作，但
   `libssc` 尚未桥接到 `iio-sensor-proxy`，所以需要自己写守护进程调用
   `kscreen-doctor`）。
