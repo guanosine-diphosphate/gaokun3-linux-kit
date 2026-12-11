@@ -105,7 +105,6 @@ kernel/
   fastrpc-cma.patch   ★ 核心修复，见下
   LICENSE-GPL-2.0.md  该补丁的许可证说明
 grub/
-  theme/              GRUB 主题（背景图 + Noto 字体 + 圆角高亮素材）
   10_first.template   默认启动项模板（install/01-kernel.sh 展开）
   20_windows.template Windows 启动项模板（检测到 ESP 上的 Windows 才装）
   30_live.template    可选：应急回退内核模板（--live-image 时用）
@@ -195,11 +194,16 @@ libssc / ssccli（通过 QMI 与 SSC 服务通信）
 
 ---
 
-## GRUB 主题
+## GRUB 主题（自选，不在本仓库）
 
-粉色选中条（`#ff69b4`）+ 蓝色默认文字（`#8fb8ff`）。
-字体用 `grub-mkfont` 从 Noto Sans CJK 生成，`theme.txt` 里引用的必须是
-**PF2 文件内部的名字**（例如 `Noto Sans CJK JP Regular 24`），而不是文件名。
+主题是纯外观素材（背景图 + 字体 + 面板切图），**不随本仓库分发** —— 仓库只管
+能启动、能用的部分。想自己做一个：
+
+- 字体用 `grub-mkfont` 从 Noto Sans CJK 生成；`theme.txt` 里引用的必须是
+  **PF2 文件内部的名字**（例如 `Noto Sans CJK JP Regular 24`），不是文件名。
+- 背景图放 `background.png`，`theme.txt` 里 `desktop-image` 指向它。
+- 做好后放到 `/boot/grub/themes/<名字>/`，在 `/etc/default/grub` 里设
+  `GRUB_THEME="/boot/grub/themes/<名字>/theme.txt"`，再 `update-grub`。
 
 菜单条目顺序由 `/etc/grub.d/` 下脚本的**文件名数字**决定，想调顺序就改编号。
 

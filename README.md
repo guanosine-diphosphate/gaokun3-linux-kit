@@ -59,7 +59,6 @@ kernel/
   fastrpc-cma.patch   *** the important one *** see below
   LICENSE-GPL-2.0.md  license note for that patch
 grub/
-  theme/              GRUB theme (background + Noto fonts + rounded highlight assets)
   10_first.template   default entry (expanded by install/01-kernel.sh)
   20_windows.template Windows entry (installed only if Windows is on the ESP)
   30_live.template    optional fallback kernel (pass --live-image)
@@ -108,12 +107,18 @@ OF: reserved mem: initialized node fastrpc-mem, compatible id shared-dma-pool
 qcom,fastrpc 2400000.remoteproc:...: assigned reserved memory node fastrpc-mem
 ```
 
-## GRUB theme
+## GRUB theme (optional, not shipped here)
 
-Pink selection bar (`#ff69b4`), blue default text (`#8fb8ff`). Fonts are
-generated with `grub-mkfont` from Noto Sans CJK; the `theme.txt` references the
-font by its **internal** PF2 name (`Noto Sans CJK JP Regular 24`), which is not
-the same as the filename.
+Theme assets (background image, fonts, panel slices) are **not** part of this
+repo — it only covers what makes the machine boot and work. To build your own:
+
+- Generate fonts with `grub-mkfont` from Noto Sans CJK; `theme.txt` must reference
+  the font by its **internal** PF2 name (`Noto Sans CJK JP Regular 24`), which is
+  not the same as the filename.
+- Put your background at `background.png` and point `desktop-image` at it.
+- Drop the result into `/boot/grub/themes/<name>/`, set
+  `GRUB_THEME="/boot/grub/themes/<name>/theme.txt"` in `/etc/default/grub`, then
+  run `update-grub`.
 
 ## Known limitations
 
