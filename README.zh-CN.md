@@ -105,8 +105,11 @@ kernel/
   fastrpc-cma.patch   ★ 核心修复，见下
   LICENSE-GPL-2.0.md  该补丁的许可证说明
 grub/
-  40_custom.template  GRUB 菜单模板（内核变体、Windows、UEFI）
-  theme/              GRUB 主题（粉色高亮 + 蓝色文字）
+  theme/              GRUB 主题（背景图 + Noto 字体 + 圆角高亮素材）
+  10_first.template   默认启动项模板（install/01-kernel.sh 展开）
+  20_windows.template Windows 启动项模板（检测到 ESP 上的 Windows 才装）
+  30_live.template    可选：应急回退内核模板（--live-image 时用）
+  40_custom.template  多内核变体参考（EL2/KVM、诊断启动等，手动启用）
 docs/
   flashing.md         镜像刷写流程 + 首次启动 OOBE + 回滚
   sensors.md          SLPI 传感器完整打通流程 + 所有坑

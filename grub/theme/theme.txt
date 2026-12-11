@@ -1,0 +1,58 @@
+# 洛璃的 GRUB 主题 · Ayaka MateBook E Go
+# 风格参考 Yoga 的 Breeze：深色底 + 圆角高亮 + 进度条
+# 配色：高亮/进度条 = 粉色，默认文字 = 蓝色
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0d0715"
+terminal-font: "Noto Sans CJK JP Regular 24"
+
++ boot_menu {
+    left = 6%
+    top = 14%
+    width = 88%
+    height = 62%
+    item_font = "Noto Sans CJK JP Regular 24"
+    item_color = "#8fb8ff"
+    selected_item_color = "#ffffff"
+    item_height = 70
+    item_spacing = 18
+    item_padding = 22
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = true
+    scrollbar_width = 6
+    scrollbar_thumb = "#ff69b4"
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 18%
+    top = 80%
+    width = 64%
+    height = 10
+    show_text = true
+    text_color = "#a8c8ff"
+    font = "Noto Sans CJK JP Regular 24"
+    bg_color = "#2a1a34"
+    fg_color = "#ff69b4"
+    border_color = "#ff9ec7"
+}
+
++ label {
+    top = 88%
+    left = 5%
+    width = 90%
+    align = "center"
+    color = "#000000"
+    font = "Noto Sans CJK JP Regular 24"
+    text = "Ayaka · MateBook E Go (gaokun3)"
+}
+
++ label {
+    top = 94%
+    left = 5%
+    width = 90%
+    align = "center"
+    color = "#9ab8e8"
+    font = "Noto Sans CJK JP Regular 24"
+    text = "↑↓ 选择    Enter 启动    e 编辑"
+}

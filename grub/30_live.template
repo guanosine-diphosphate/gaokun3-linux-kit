@@ -1,0 +1,9 @@
+#!/bin/sh
+exec tail -n +3 "$0"
+# 应急回退内核（可选）：仅在传入 --live-image / --live-dtb 时安装。
+# 7.1.0-rc3 是 bring-up 阶段验证过能亮屏的那版，留一个已知可用的退路。
+menuentry 'Debian gaokun3 (kernel __LIVE_KVER__) [fallback]' --id gaokun-live-rc3 --class debian --class gnu-linux {
+    linux /boot/vmlinuz-__LIVE_KVER__ root=UUID=__ROOT_UUID__ ro rootwait clk_ignore_unused pd_ignore_unused arm64.nopauth efi=noruntime iommu.passthrough=0 iommu.strict=0 pcie_aspm.policy=powersupersave fbcon=rotate:1 loglevel=3 quiet
+    initrd /boot/__LIVE_INITRD__
+    devicetree /boot/__LIVE_DTB__
+}

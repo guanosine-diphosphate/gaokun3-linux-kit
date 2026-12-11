@@ -59,8 +59,11 @@ kernel/
   fastrpc-cma.patch   *** the important one *** see below
   LICENSE-GPL-2.0.md  license note for that patch
 grub/
-  40_custom.template  GRUB menu entries (kernel variants, Windows, UEFI)
-  theme/              GRUB theme (pink highlight, blue text)
+  theme/              GRUB theme (background + Noto fonts + rounded highlight assets)
+  10_first.template   default entry (expanded by install/01-kernel.sh)
+  20_windows.template Windows entry (installed only if Windows is on the ESP)
+  30_live.template    optional fallback kernel (pass --live-image)
+  40_custom.template  reference: extra kernel variants (EL2/KVM, verbose boot)
 docs/
   flashing.md         image flashing, first-boot OOBE, rollback
   sensors.md          SLPI bring-up, full walkthrough + pitfalls

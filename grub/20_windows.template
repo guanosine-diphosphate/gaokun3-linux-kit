@@ -1,0 +1,11 @@
+#!/bin/sh
+exec tail -n +3 "$0"
+# Windows Boot Manager（走 ESP 上的 bootmgfw.efi）
+# 安装时由 install/01-kernel.sh 替换 __ESP_UUID__（blkid -s UUID -o value 测 ESP 分区）。
+menuentry 'Windows Boot Manager' --class windows --class os {
+    insmod part_gpt
+    insmod fat
+    insmod chain
+    search --fs-uuid --no-floppy --set=root __ESP_UUID__
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+}

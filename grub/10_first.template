@@ -1,0 +1,9 @@
+#!/bin/sh
+exec tail -n +3 $0
+# 第一位：默认启动项（EL1 + venus 硬解）
+# 安装时由 install/01-kernel.sh 替换 KVER / ROOT_UUID / INITRD。
+menuentry 'Debian gaokun3 (7.2.5 EL1) [GL, hard-decode]' --class debian --class gnu-linux --id gaokun-72orig {
+    linux    /boot/vmlinuz-__KVER__ root=UUID=__ROOT_UUID__ ro rootwait clk_ignore_unused pd_ignore_unused arm64.nopauth efi=noruntime iommu.passthrough=0 iommu.strict=0 pcie_aspm.policy=powersupersave fbcon=rotate:1 quiet loglevel=3
+    initrd   /boot/__INITRD__
+    devicetree /boot/sc8280xp-huawei-gaokun3.dtb
+}
