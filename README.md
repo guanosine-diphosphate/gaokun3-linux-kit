@@ -1,5 +1,7 @@
 # gaokun3 Linux Kit
 
+**English** · [简体中文](README.zh-CN.md)
+
 Linux bring-up kit for the **Huawei MateBook E Go** (model `GK-W7X`, codename
 `gaokun3`, Qualcomm **SC8280XP** / 8cx Gen 3).
 
