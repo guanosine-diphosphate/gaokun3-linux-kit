@@ -1,0 +1,96 @@
+/*
+ * gaokun3 (MateBook E Go) 触摸 Slave 节点 —— 第二颗 Himax HX83121A
+ *
+ * 用法：把本文件内容追加到 arch/arm64/boot/dts/qcom/sc8280xp-huawei-gaokun3.dts 末尾，
+ * 用同源构建编出 dtb：
+ *   make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- O=<build-dir> \
+ *        qcom/sc8280xp-huawei-gaokun3.dtb
+ *
+ * 需要配合 himax-thp 驱动（kernel/himax-thp/），himax_hx83121a_spi 无法驱动 Slave。
+ * Master 的 INT 在本文件里改成 Edge Falling —— 这是 himax-thp 的要求，
+ * 用原驱动时请勿套用本文件。
+ *
+ * 引脚依据：从本机 ACPI DSDT 的 \_SB.THPB（EGoTouchRev 整理）+ 实测确认
+ *   SPI: spi20 @0x890000, function qup20, gpio87-90 (miso/mosi/clk/cs)
+ *   INT: gpio39, Edge ActiveLow
+ *   复位/接口选择脚由 Master 管（gpio99 复位、gpio174 低 = SPI 模式）
+ */
+
+
+/*
+ * ---- v6: 同 v5，但去掉 mode-gpios（与 ts0_default 的 pinctrl 抢 gpio174 会 EINVAL）----
+ * 目的：让 himax-thp 驱动正确识别 Master/Slave 角色（cascade），只注册一个 misc 设备。
+ * 注意：Master 的 INT 改为 Edge Falling —— himax_hx83121a_spi 驱动是按 Level Low 写的，
+ *       这个 dtb 下必须配 himax-thp 驱动，回退请选其他启动项。
+ */
+
+&spi20 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-0 = <&spi20_default>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	thp_slave: touchscreen@0 {
+		compatible = "himax,hx83121a-ts";
+		reg = <0>;
+
+		spi-max-frequency = <12000000>;
+		interrupts-extended = <&tlmm 39 IRQ_TYPE_EDGE_FALLING>;
+
+		pinctrl-0 = <&ts1_default>;
+		pinctrl-names = "default";
+	};
+};
+
+&spi6 {
+	touchscreen@0 {
+		/* 芯片每帧拉低一次 INT，按边沿触发（同 ACPI 的 THPA） */
+		interrupts-extended = <&tlmm 175 IRQ_TYPE_EDGE_FALLING>;
+
+		/* 让 himax-thp 知道谁是 Slave */
+		himax,cascade = <&thp_slave>;
+	};
+};
+
+&tlmm {
+	spi20_default: spi20-default-state {
+		miso-pins {
+			pins = "gpio87";
+			function = "qup20";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+
+		mosi-pins {
+			pins = "gpio88";
+			function = "qup20";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-high;
+		};
+
+		clk-pins {
+			pins = "gpio89";
+			function = "qup20";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-high;
+		};
+
+		cs-pins {
+			pins = "gpio90";
+			function = "qup20";
+			drive-strength = <2>;
+			bias-pull-down;
+			output-high;
+		};
+	};
+
+	ts1_default: ts1-default-state {
+		pins = "gpio39";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+};
